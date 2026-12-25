@@ -2,7 +2,7 @@
 /**
  * Acceso a los ajustes y datos guardados del plugin.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -6,7 +6,7 @@
  * renovación devuelve uno nuevo, que hay que guardar sí o sí. Por eso la
  * renovación usa un candado para que dos procesos no gasten el mismo token.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -60,7 +60,7 @@ class MLWS_OAuth {
 	/** Paso 1: mandar al vendedor a autorizar la app. */
 	public static function start() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'No tienes permiso.', 'wc-mercadolibre-sync' ) );
+			wp_die( esc_html__( 'No tienes permiso.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 		check_admin_referer( 'mlws_connect' );
 
@@ -134,7 +134,7 @@ class MLWS_OAuth {
 	public static function get_access_token() {
 		$tokens = get_option( MLWS_Settings::TOKENS );
 		if ( empty( $tokens['refresh_token'] ) ) {
-			return new WP_Error( 'mlws_not_connected', __( 'La tienda no está conectada con Mercado Libre.', 'wc-mercadolibre-sync' ) );
+			return new WP_Error( 'mlws_not_connected', __( 'La tienda no está conectada con Mercado Libre.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 		if ( empty( $tokens['access_token'] ) || (int) $tokens['expires_at'] - 300 < time() ) {
 			$tokens = self::refresh();
@@ -165,7 +165,7 @@ class MLWS_OAuth {
 					return $tokens;
 				}
 			}
-			return new WP_Error( 'mlws_refresh_busy', __( 'Otra renovación del token está en curso.', 'wc-mercadolibre-sync' ) );
+			return new WP_Error( 'mlws_refresh_busy', __( 'Otra renovación del token está en curso.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 
 		try {
@@ -176,7 +176,7 @@ class MLWS_OAuth {
 				return $tokens;
 			}
 			if ( empty( $tokens['refresh_token'] ) ) {
-				return new WP_Error( 'mlws_not_connected', __( 'La tienda no está conectada con Mercado Libre.', 'wc-mercadolibre-sync' ) );
+				return new WP_Error( 'mlws_not_connected', __( 'La tienda no está conectada con Mercado Libre.', 'stockpuente-sync-for-mercado-libre' ) );
 			}
 
 			$result = self::token_request(
@@ -213,7 +213,7 @@ class MLWS_OAuth {
 
 	public static function disconnect() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'No tienes permiso.', 'wc-mercadolibre-sync' ) );
+			wp_die( esc_html__( 'No tienes permiso.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 		check_admin_referer( 'mlws_disconnect' );
 		delete_option( MLWS_Settings::TOKENS );

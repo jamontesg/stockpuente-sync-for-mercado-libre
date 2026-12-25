@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:          Mercado Libre Sync for WooCommerce
+ * Plugin Name:          StockPuente Sync for Mercado Libre
  * Description:          Publica tus productos de WooCommerce en Mercado Libre y sincroniza el stock en ambos sentidos. Gratis y de código abierto.
  * Version:              0.2.7
  * Requires at least:    6.2
@@ -9,7 +9,7 @@
  * WC requires at least: 8.0
  * License:              GPLv3
  * License URI:          https://www.gnu.org/licenses/gpl-3.0.html
- * Text Domain:          wc-mercadolibre-sync
+ * Text Domain:          stockpuente-sync-for-mercado-libre
  *
  * This program is free software: you can redistribute it and/or modify it under
  * the terms of the GNU General Public License version 3 as published by the
@@ -56,7 +56,7 @@ add_action(
 			add_action(
 				'admin_notices',
 				function () {
-					echo '<div class="notice notice-error"><p>' . esc_html__( 'Mercado Libre Sync necesita WooCommerce activo.', 'wc-mercadolibre-sync' ) . '</p></div>';
+					echo '<div class="notice notice-error"><p>' . esc_html__( 'StockPuente necesita WooCommerce activo.', 'stockpuente-sync-for-mercado-libre' ) . '</p></div>';
 				}
 			);
 			return;
@@ -79,7 +79,7 @@ add_action(
 add_filter(
 	'plugin_action_links_' . plugin_basename( __FILE__ ),
 	function ( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( MLWS_Settings_Page::url() ) . '">' . esc_html__( 'Ajustes', 'wc-mercadolibre-sync' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( MLWS_Settings_Page::url() ) . '">' . esc_html__( 'Ajustes', 'stockpuente-sync-for-mercado-libre' ) . '</a>' );
 		return $links;
 	}
 );
@@ -88,7 +88,7 @@ add_filter(
 	'plugin_row_meta',
 	function ( $meta, $file ) {
 		if ( plugin_basename( __FILE__ ) === $file ) {
-			$meta[] = '<a href="' . esc_url( MLWS_DONATE_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Donar con PayPal', 'wc-mercadolibre-sync' ) . '</a>';
+			$meta[] = '<a href="' . esc_url( MLWS_DONATE_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Donar con PayPal', 'stockpuente-sync-for-mercado-libre' ) . '</a>';
 		}
 		return $meta;
 	},

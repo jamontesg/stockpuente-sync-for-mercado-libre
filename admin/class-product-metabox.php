@@ -2,7 +2,7 @@
 /**
  * Caja "Mercado Libre" en la edición del producto y columna en el listado.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -41,11 +41,11 @@ class MLWS_Product_Metabox {
 				'nonce'     => wp_create_nonce( 'mlws_product' ),
 				'productId' => $post->ID,
 				'i18n'      => array(
-					'loading'    => __( 'Cargando…', 'wc-mercadolibre-sync' ),
-					'noResults'  => __( 'Sin sugerencias. Escribe el ID de la categoría a mano.', 'wc-mercadolibre-sync' ),
-					'noRequired' => __( 'Esta categoría no pide atributos obligatorios.', 'wc-mercadolibre-sync' ),
-					'saveFirst'  => __( 'Guarda el producto antes de sincronizar.', 'wc-mercadolibre-sync' ),
-					'confirmUnlink' => __( 'El producto dejará de sincronizarse con esta publicación. La publicación en Mercado Libre no se borra. ¿Continuar?', 'wc-mercadolibre-sync' ),
+					'loading'    => __( 'Cargando…', 'stockpuente-sync-for-mercado-libre' ),
+					'noResults'  => __( 'Sin sugerencias. Escribe el ID de la categoría a mano.', 'stockpuente-sync-for-mercado-libre' ),
+					'noRequired' => __( 'Esta categoría no pide atributos obligatorios.', 'stockpuente-sync-for-mercado-libre' ),
+					'saveFirst'  => __( 'Guarda el producto antes de sincronizar.', 'stockpuente-sync-for-mercado-libre' ),
+					'confirmUnlink' => __( 'El producto dejará de sincronizarse con esta publicación. La publicación en Mercado Libre no se borra. ¿Continuar?', 'stockpuente-sync-for-mercado-libre' ),
 				),
 			)
 		);
@@ -67,37 +67,41 @@ class MLWS_Product_Metabox {
 		?>
 		<?php if ( ! MLWS_OAuth::is_connected() ) : ?>
 			<p class="notice notice-warning inline" style="padding:8px">
-				<?php esc_html_e( 'La tienda no está conectada con Mercado Libre.', 'wc-mercadolibre-sync' ); ?>
-				<a href="<?php echo esc_url( MLWS_Settings_Page::url() ); ?>"><?php esc_html_e( 'Conectar', 'wc-mercadolibre-sync' ); ?></a>
+				<?php esc_html_e( 'La tienda no está conectada con Mercado Libre.', 'stockpuente-sync-for-mercado-libre' ); ?>
+				<a href="<?php echo esc_url( MLWS_Settings_Page::url() ); ?>"><?php esc_html_e( 'Conectar', 'stockpuente-sync-for-mercado-libre' ); ?></a>
 			</p>
 		<?php endif; ?>
 
 		<?php if ( ! $product->is_type( 'simple' ) ) : ?>
-			<p><em><?php esc_html_e( 'Por ahora solo se sincronizan productos simples. Los productos variables llegarán en una próxima versión.', 'wc-mercadolibre-sync' ); ?></em></p>
+			<p><em><?php esc_html_e( 'Por ahora solo se sincronizan productos simples. Los productos variables llegarán en una próxima versión.', 'stockpuente-sync-for-mercado-libre' ); ?></em></p>
 		<?php endif; ?>
 
 		<p>
 			<label><input type="checkbox" name="mlws_enabled" value="yes" <?php checked( $enabled ); ?>>
-			<strong><?php esc_html_e( 'Publicar y sincronizar en Mercado Libre', 'wc-mercadolibre-sync' ); ?></strong></label>
+			<strong><?php esc_html_e( 'Publicar y sincronizar en Mercado Libre', 'stockpuente-sync-for-mercado-libre' ); ?></strong></label>
 		</p>
 
 		<?php if ( $item_id ) : ?>
 			<p>
-				<?php esc_html_e( 'Publicación:', 'wc-mercadolibre-sync' ); ?>
+				<?php esc_html_e( 'Publicación:', 'stockpuente-sync-for-mercado-libre' ); ?>
 				<a href="<?php echo esc_url( $product->get_meta( '_mlws_permalink' ) ); ?>" target="_blank" rel="noopener"><code><?php echo esc_html( $item_id ); ?></code></a>
-				· <?php esc_html_e( 'Estado:', 'wc-mercadolibre-sync' ); ?> <strong><?php echo esc_html( $product->get_meta( '_mlws_status' ) ); ?></strong>
+				· <?php esc_html_e( 'Estado:', 'stockpuente-sync-for-mercado-libre' ); ?> <strong><?php echo esc_html( $product->get_meta( '_mlws_status' ) ); ?></strong>
 				<?php if ( $product->get_meta( '_mlws_sub_status' ) ) : ?>
 					(<?php echo esc_html( $product->get_meta( '_mlws_sub_status' ) ); ?>)
 				<?php endif; ?>
 				<?php if ( $last_sync ) : ?>
-					· <?php echo esc_html( sprintf( __( 'Última sincronización: %s', 'wc-mercadolibre-sync' ), wp_date( 'Y-m-d H:i', $last_sync ) ) ); ?>
+					·
+					<?php
+					/* translators: %s: fecha y hora de la última sincronización */
+					echo esc_html( sprintf( __( 'Última sincronización: %s', 'stockpuente-sync-for-mercado-libre' ), wp_date( 'Y-m-d H:i', $last_sync ) ) );
+					?>
 				<?php endif; ?>
-				· <button type="button" class="button-link" id="mlws-unlink"><?php esc_html_e( 'Desvincular', 'wc-mercadolibre-sync' ); ?></button>
+				· <button type="button" class="button-link" id="mlws-unlink"><?php esc_html_e( 'Desvincular', 'stockpuente-sync-for-mercado-libre' ); ?></button>
 			</p>
 		<?php else : ?>
 			<p class="description">
-				<?php esc_html_e( '¿Este producto ya está publicado en Mercado Libre?', 'wc-mercadolibre-sync' ); ?>
-				<a href="<?php echo esc_url( MLWS_Link_Page::url() ); ?>"><?php esc_html_e( 'Vincúlalo en vez de crear otra publicación', 'wc-mercadolibre-sync' ); ?></a>.
+				<?php esc_html_e( '¿Este producto ya está publicado en Mercado Libre?', 'stockpuente-sync-for-mercado-libre' ); ?>
+				<a href="<?php echo esc_url( MLWS_Link_Page::url() ); ?>"><?php esc_html_e( 'Vincúlalo en vez de crear otra publicación', 'stockpuente-sync-for-mercado-libre' ); ?></a>.
 			</p>
 		<?php endif; ?>
 
@@ -107,7 +111,7 @@ class MLWS_Product_Metabox {
 		?>
 		<?php if ( $missing ) : ?>
 			<div class="notice notice-warning inline" style="padding:8px">
-				<strong><?php esc_html_e( 'Para publicar en Mercado Libre falta:', 'wc-mercadolibre-sync' ); ?></strong>
+				<strong><?php esc_html_e( 'Para publicar en Mercado Libre falta:', 'stockpuente-sync-for-mercado-libre' ); ?></strong>
 				<ul style="list-style:disc;margin:4px 0 0 20px">
 					<?php foreach ( $missing as $field ) : ?>
 						<li><?php echo esc_html( $field ); ?></li>
@@ -115,13 +119,13 @@ class MLWS_Product_Metabox {
 				</ul>
 			</div>
 		<?php elseif ( $error ) : ?>
-			<div class="notice notice-error inline" style="padding:8px"><strong><?php esc_html_e( 'Error de Mercado Libre:', 'wc-mercadolibre-sync' ); ?></strong> <?php echo esc_html( $error ); ?></div>
+			<div class="notice notice-error inline" style="padding:8px"><strong><?php esc_html_e( 'Error de Mercado Libre:', 'stockpuente-sync-for-mercado-libre' ); ?></strong> <?php echo esc_html( $error ); ?></div>
 		<?php endif; ?>
 
 		<?php $picture_warnings = $product->is_type( 'simple' ) ? MLWS_Product_Mapper::picture_warnings( $product ) : array(); ?>
 		<?php if ( $picture_warnings ) : ?>
 			<div class="notice notice-info inline" style="padding:8px">
-				<strong><?php esc_html_e( 'Imágenes:', 'wc-mercadolibre-sync' ); ?></strong>
+				<strong><?php esc_html_e( 'Imágenes:', 'stockpuente-sync-for-mercado-libre' ); ?></strong>
 				<ul style="list-style:disc;margin:4px 0 0 20px">
 					<?php foreach ( $picture_warnings as $warning ) : ?>
 						<li><?php echo esc_html( $warning ); ?></li>
@@ -131,18 +135,18 @@ class MLWS_Product_Metabox {
 		<?php endif; ?>
 
 		<p>
-			<label for="mlws_category_id"><strong><?php esc_html_e( 'Categoría de Mercado Libre', 'wc-mercadolibre-sync' ); ?></strong></label><br>
+			<label for="mlws_category_id"><strong><?php esc_html_e( 'Categoría de Mercado Libre', 'stockpuente-sync-for-mercado-libre' ); ?></strong></label><br>
 			<input type="text" id="mlws_category_id" name="mlws_category_id" value="<?php echo esc_attr( $category ); ?>" placeholder="MCO1234" <?php disabled( (bool) $item_id ); ?> style="width:140px">
-			<button type="button" class="button" id="mlws-predict" <?php disabled( (bool) $item_id ); ?>><?php esc_html_e( 'Sugerir según el título', 'wc-mercadolibre-sync' ); ?></button>
+			<button type="button" class="button" id="mlws-predict" <?php disabled( (bool) $item_id ); ?>><?php esc_html_e( 'Sugerir según el título', 'stockpuente-sync-for-mercado-libre' ); ?></button>
 			<span id="mlws-category-name" class="description"></span>
 			<?php if ( $item_id ) : ?>
-				<br><span class="description"><?php esc_html_e( 'La categoría no se puede cambiar en una publicación existente.', 'wc-mercadolibre-sync' ); ?></span>
+				<br><span class="description"><?php esc_html_e( 'La categoría no se puede cambiar en una publicación existente.', 'stockpuente-sync-for-mercado-libre' ); ?></span>
 			<?php endif; ?>
 		</p>
 		<div id="mlws-predictions"></div>
 
-		<h4 style="margin-bottom:4px"><?php esc_html_e( 'Atributos obligatorios', 'wc-mercadolibre-sync' ); ?></h4>
-		<p class="description" style="margin-top:0"><?php esc_html_e( 'El SKU y el GTIN de WooCommerce se envían solos si existen.', 'wc-mercadolibre-sync' ); ?></p>
+		<h4 style="margin-bottom:4px"><?php esc_html_e( 'Atributos obligatorios', 'stockpuente-sync-for-mercado-libre' ); ?></h4>
+		<p class="description" style="margin-top:0"><?php esc_html_e( 'El SKU y el GTIN de WooCommerce se envían solos si existen.', 'stockpuente-sync-for-mercado-libre' ); ?></p>
 		<table class="widefat striped" id="mlws-attributes" style="max-width:700px">
 			<tbody>
 			<?php foreach ( $attributes as $id => $value ) : ?>
@@ -155,7 +159,7 @@ class MLWS_Product_Metabox {
 		</table>
 
 		<p style="margin-top:12px">
-			<button type="button" class="button" id="mlws-sync-now"><?php esc_html_e( 'Sincronizar ahora', 'wc-mercadolibre-sync' ); ?></button>
+			<button type="button" class="button" id="mlws-sync-now"><?php esc_html_e( 'Sincronizar ahora', 'stockpuente-sync-for-mercado-libre' ); ?></button>
 			<span id="mlws-sync-result"></span>
 		</p>
 		<?php
@@ -188,16 +192,16 @@ class MLWS_Product_Metabox {
 		update_post_meta( $product_id, '_mlws_attributes', $attributes );
 	}
 
-	private static function check_ajax() {
-		check_ajax_referer( 'mlws_product', 'nonce' );
+	private static function check_permission() {
 		if ( ! current_user_can( 'edit_products' ) ) {
-			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'wc-mercadolibre-sync' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'stockpuente-sync-for-mercado-libre' ) ), 403 );
 		}
 	}
 
 	/** Sugerencias de categoría con el predictor de ML. */
 	public static function ajax_predict_category() {
-		self::check_ajax();
+		check_ajax_referer( 'mlws_product', 'nonce' );
+		self::check_permission();
 		$title = isset( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
 		if ( '' === $title ) {
 			wp_send_json_success( array() );
@@ -227,7 +231,8 @@ class MLWS_Product_Metabox {
 
 	/** Nombre de la categoría y sus atributos obligatorios. */
 	public static function ajax_category_attributes() {
-		self::check_ajax();
+		check_ajax_referer( 'mlws_product', 'nonce' );
+		self::check_permission();
 		$category = isset( $_POST['category'] ) ? strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_POST['category'] ) ) ) ) : '';
 		if ( '' === $category ) {
 			wp_send_json_error( array( 'message' => 'Sin categoría.' ) );
@@ -242,13 +247,14 @@ class MLWS_Product_Metabox {
 	}
 
 	public static function ajax_sync_now() {
-		self::check_ajax();
+		check_ajax_referer( 'mlws_product', 'nonce' );
+		self::check_permission();
 		$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
 		if ( ! $product_id || ! current_user_can( 'edit_product', $product_id ) ) {
-			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'wc-mercadolibre-sync' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'stockpuente-sync-for-mercado-libre' ) ), 403 );
 		}
 		if ( 'yes' !== get_post_meta( $product_id, '_mlws_enabled', true ) ) {
-			wp_send_json_error( array( 'message' => __( 'Marca "Publicar y sincronizar" y guarda el producto primero.', 'wc-mercadolibre-sync' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Marca "Publicar y sincronizar" y guarda el producto primero.', 'stockpuente-sync-for-mercado-libre' ) ) );
 		}
 		$result = MLWS_Sync_Queue::sync( $product_id, true );
 		if ( is_wp_error( $result ) ) {
@@ -256,7 +262,7 @@ class MLWS_Product_Metabox {
 		}
 		wp_send_json_success(
 			array(
-				'message'   => __( 'Sincronizado.', 'wc-mercadolibre-sync' ),
+				'message'   => __( 'Sincronizado.', 'stockpuente-sync-for-mercado-libre' ),
 				'item_id'   => get_post_meta( $product_id, '_mlws_item_id', true ),
 				'permalink' => get_post_meta( $product_id, '_mlws_permalink', true ),
 			)
@@ -264,10 +270,11 @@ class MLWS_Product_Metabox {
 	}
 
 	public static function ajax_unlink() {
-		self::check_ajax();
+		check_ajax_referer( 'mlws_product', 'nonce' );
+		self::check_permission();
 		$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
 		if ( ! $product_id || ! current_user_can( 'edit_product', $product_id ) ) {
-			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'wc-mercadolibre-sync' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'stockpuente-sync-for-mercado-libre' ) ), 403 );
 		}
 		MLWS_Linker::unlink( $product_id );
 		wp_send_json_success();
@@ -289,11 +296,11 @@ class MLWS_Product_Metabox {
 		$error   = get_post_meta( $post_id, '_mlws_last_error', true );
 		$item_id = get_post_meta( $post_id, '_mlws_item_id', true );
 		if ( $error ) {
-			echo '<span style="color:#b32d2e" title="' . esc_attr( $error ) . '">⚠ ' . esc_html__( 'Error', 'wc-mercadolibre-sync' ) . '</span>';
+			echo '<span style="color:#b32d2e" title="' . esc_attr( $error ) . '">⚠ ' . esc_html__( 'Error', 'stockpuente-sync-for-mercado-libre' ) . '</span>';
 		} elseif ( $item_id ) {
 			echo '<a href="' . esc_url( get_post_meta( $post_id, '_mlws_permalink', true ) ) . '" target="_blank" rel="noopener">' . esc_html( get_post_meta( $post_id, '_mlws_status', true ) ?: $item_id ) . '</a>';
 		} else {
-			esc_html_e( 'Pendiente', 'wc-mercadolibre-sync' );
+			esc_html_e( 'Pendiente', 'stockpuente-sync-for-mercado-libre' );
 		}
 	}
 }

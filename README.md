@@ -1,4 +1,4 @@
-# Mercado Libre Sync for WooCommerce
+# StockPuente Sync for Mercado Libre
 
 Plugin gratuito y de código abierto que publica los productos de tu tienda WooCommerce en Mercado Libre y mantiene el stock sincronizado en ambos sentidos.
 
@@ -193,7 +193,7 @@ La publicación se crea en segundo plano. La columna **Mercado Libre** del lista
 
 El detalle de cada error queda en **WooCommerce → Estado → Registros**, en la fuente `mercadolibre-sync`.
 
-¿Encontraste un error? [Abre un issue](https://github.com/jamontesg/wc-mercadolibre-sync/issues) con los pasos para reproducirlo y el mensaje del registro, sin credenciales ni datos de clientes.
+¿Encontraste un error? [Abre un issue](https://github.com/jamontesg/stockpuente-sync-for-mercado-libre/issues) con los pasos para reproducirlo y el mensaje del registro, sin credenciales ni datos de clientes.
 
 ## Actualizar y desinstalar
 

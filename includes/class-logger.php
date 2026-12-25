@@ -2,7 +2,7 @@
 /**
  * Log en WooCommerce > Estado > Registros (fuente "mercadolibre-sync").
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;

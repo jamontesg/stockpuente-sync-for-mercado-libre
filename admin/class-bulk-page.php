@@ -4,7 +4,7 @@
  * propone la categoría de ML con el clasificador, muestra qué le falta a cada uno y
  * publica los que están listos en segundo plano.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -29,7 +29,7 @@ class MLWS_Bulk_Page {
 	}
 
 	public static function menu() {
-		add_submenu_page( 'woocommerce', __( 'Publicar en bloque', 'wc-mercadolibre-sync' ), __( 'Publicar en bloque', 'wc-mercadolibre-sync' ), 'manage_woocommerce', self::SLUG, array( __CLASS__, 'render' ) );
+		add_submenu_page( 'woocommerce', __( 'Publicar en bloque', 'stockpuente-sync-for-mercado-libre' ), __( 'Publicar en bloque', 'stockpuente-sync-for-mercado-libre' ), 'manage_woocommerce', self::SLUG, array( __CLASS__, 'render' ) );
 	}
 
 	public static function assets( $hook ) {
@@ -46,16 +46,22 @@ class MLWS_Bulk_Page {
 				// Si hay filtros guardados, la tabla se carga sola al abrir la página.
 				'auto'    => is_array( get_user_meta( get_current_user_id(), self::USER_META, true ) ) && MLWS_OAuth::is_connected(),
 				'i18n'    => array(
-					'analyzing'  => __( 'Analizando… %1$d de %2$d productos revisados', 'wc-mercadolibre-sync' ),
-					'done'       => __( 'Listo: %1$d productos cumplen el filtro, %2$d listos para publicar.', 'wc-mercadolibre-sync' ),
-					'ready'      => __( 'Listo', 'wc-mercadolibre-sync' ),
-					'missing'    => __( 'Falta: %s', 'wc-mercadolibre-sync' ),
-					'published'  => __( 'Ya publicado', 'wc-mercadolibre-sync' ),
-					'publishBtn' => __( 'Publicar seleccionados (%d)', 'wc-mercadolibre-sync' ),
-					'confirm'    => __( 'Se publicarán %d productos en Mercado Libre, en segundo plano. ¿Continuar?', 'wc-mercadolibre-sync' ),
-					'queued'     => __( '%d productos en cola. Se publican de a uno; revisa la columna "Mercado Libre" del listado de productos en unos minutos.', 'wc-mercadolibre-sync' ),
-					'saving'     => __( 'Guardando…', 'wc-mercadolibre-sync' ),
-					'inQueue'    => __( 'En cola', 'wc-mercadolibre-sync' ),
+					/* translators: 1: productos revisados, 2: total de productos */
+					'analyzing'  => __( 'Analizando… %1$d de %2$d productos revisados', 'stockpuente-sync-for-mercado-libre' ),
+					/* translators: 1: productos que cumplen el filtro, 2: productos listos para publicar */
+					'done'       => __( 'Listo: %1$d productos cumplen el filtro, %2$d listos para publicar.', 'stockpuente-sync-for-mercado-libre' ),
+					'ready'      => __( 'Listo', 'stockpuente-sync-for-mercado-libre' ),
+					/* translators: %s: lista de campos que faltan */
+					'missing'    => __( 'Falta: %s', 'stockpuente-sync-for-mercado-libre' ),
+					'published'  => __( 'Ya publicado', 'stockpuente-sync-for-mercado-libre' ),
+					/* translators: %d: cantidad de productos seleccionados */
+					'publishBtn' => __( 'Publicar seleccionados (%d)', 'stockpuente-sync-for-mercado-libre' ),
+					/* translators: %d: cantidad de productos */
+					'confirm'    => __( 'Se publicarán %d productos en Mercado Libre, en segundo plano. ¿Continuar?', 'stockpuente-sync-for-mercado-libre' ),
+					/* translators: %d: cantidad de productos en cola */
+					'queued'     => __( '%d productos en cola. Se publican de a uno; revisa la columna "Mercado Libre" del listado de productos en unos minutos.', 'stockpuente-sync-for-mercado-libre' ),
+					'saving'     => __( 'Guardando…', 'stockpuente-sync-for-mercado-libre' ),
+					'inQueue'    => __( 'En cola', 'stockpuente-sync-for-mercado-libre' ),
 				),
 			)
 		);
@@ -82,12 +88,12 @@ class MLWS_Bulk_Page {
 		);
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Publicar en bloque en Mercado Libre', 'wc-mercadolibre-sync' ); ?></h1>
+			<h1><?php esc_html_e( 'Publicar en bloque en Mercado Libre', 'stockpuente-sync-for-mercado-libre' ); ?></h1>
 
 			<?php if ( ! MLWS_OAuth::is_connected() ) : ?>
 				<div class="notice notice-warning"><p>
-					<?php esc_html_e( 'Primero conecta la tienda con Mercado Libre.', 'wc-mercadolibre-sync' ); ?>
-					<a href="<?php echo esc_url( MLWS_Settings_Page::url() ); ?>"><?php esc_html_e( 'Ir a ajustes', 'wc-mercadolibre-sync' ); ?></a>
+					<?php esc_html_e( 'Primero conecta la tienda con Mercado Libre.', 'stockpuente-sync-for-mercado-libre' ); ?>
+					<a href="<?php echo esc_url( MLWS_Settings_Page::url() ); ?>"><?php esc_html_e( 'Ir a ajustes', 'stockpuente-sync-for-mercado-libre' ); ?></a>
 				</p></div>
 				<?php
 				return;
@@ -95,14 +101,14 @@ class MLWS_Bulk_Page {
 			?>
 
 			<p style="max-width:820px">
-				<?php esc_html_e( 'Elige qué productos publicar. Para cada uno, Mercado Libre propone la categoría a partir del título, y el plugin completa la marca, el SKU y los atributos que pueda. Revisa la categoría propuesta antes de publicar: puedes cambiarla escribiendo otro ID.', 'wc-mercadolibre-sync' ); ?>
+				<?php esc_html_e( 'Elige qué productos publicar. Para cada uno, Mercado Libre propone la categoría a partir del título, y el plugin completa la marca, el SKU y los atributos que pueda. Revisa la categoría propuesta antes de publicar: puedes cambiarla escribiendo otro ID.', 'stockpuente-sync-for-mercado-libre' ); ?>
 			</p>
 			<p style="max-width:820px" class="description">
-				<?php esc_html_e( 'Solo se incluyen productos simples, publicados y que todavía no estén en Mercado Libre.', 'wc-mercadolibre-sync' ); ?>
+				<?php esc_html_e( 'Solo se incluyen productos simples, publicados y que todavía no estén en Mercado Libre.', 'stockpuente-sync-for-mercado-libre' ); ?>
 			</p>
 
 			<p>
-				<label><?php esc_html_e( 'Precio mínimo', 'wc-mercadolibre-sync' ); ?>
+				<label><?php esc_html_e( 'Precio mínimo', 'stockpuente-sync-for-mercado-libre' ); ?>
 					<input type="number" id="mlws-min-price" min="0" step="1" value="<?php echo esc_attr( wc_format_decimal( $filters['min_price'] ) ); ?>" style="width:120px"></label>
 			</p>
 
@@ -110,8 +116,8 @@ class MLWS_Bulk_Page {
 				<div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px">
 					<?php
 					foreach ( array(
-						'include' => __( 'Incluir solo estas categorías de WooCommerce (ninguna marcada = todas)', 'wc-mercadolibre-sync' ),
-						'exclude' => __( 'Excluir estas categorías de WooCommerce', 'wc-mercadolibre-sync' ),
+						'include' => __( 'Incluir solo estas categorías de WooCommerce (ninguna marcada = todas)', 'stockpuente-sync-for-mercado-libre' ),
+						'exclude' => __( 'Excluir estas categorías de WooCommerce', 'stockpuente-sync-for-mercado-libre' ),
 					) as $mode => $legend ) :
 						?>
 						<fieldset style="border:1px solid #c3c4c7;padding:8px 12px;min-width:260px;max-height:220px;overflow:auto;background:#fff">
@@ -128,7 +134,7 @@ class MLWS_Bulk_Page {
 			<?php endif; ?>
 
 			<p>
-				<button type="button" class="button button-primary" id="mlws-analyze"><?php esc_html_e( 'Analizar productos', 'wc-mercadolibre-sync' ); ?></button>
+				<button type="button" class="button button-primary" id="mlws-analyze"><?php esc_html_e( 'Analizar productos', 'stockpuente-sync-for-mercado-libre' ); ?></button>
 				<span id="mlws-bulk-status" style="margin-left:8px"></span>
 			</p>
 
@@ -138,10 +144,10 @@ class MLWS_Bulk_Page {
 				<thead>
 					<tr>
 						<th style="width:30px"><input type="checkbox" id="mlws-check-all"></th>
-						<th><?php esc_html_e( 'Producto', 'wc-mercadolibre-sync' ); ?></th>
-						<th><?php esc_html_e( 'Precio', 'wc-mercadolibre-sync' ); ?></th>
-						<th><?php esc_html_e( 'Categoría de Mercado Libre', 'wc-mercadolibre-sync' ); ?></th>
-						<th><?php esc_html_e( 'Estado', 'wc-mercadolibre-sync' ); ?></th>
+						<th><?php esc_html_e( 'Producto', 'stockpuente-sync-for-mercado-libre' ); ?></th>
+						<th><?php esc_html_e( 'Precio', 'stockpuente-sync-for-mercado-libre' ); ?></th>
+						<th><?php esc_html_e( 'Categoría de Mercado Libre', 'stockpuente-sync-for-mercado-libre' ); ?></th>
+						<th><?php esc_html_e( 'Estado', 'stockpuente-sync-for-mercado-libre' ); ?></th>
 					</tr>
 				</thead>
 				<tbody></tbody>
@@ -150,16 +156,16 @@ class MLWS_Bulk_Page {
 		<?php
 	}
 
-	private static function check_ajax() {
-		check_ajax_referer( 'mlws_bulk', 'nonce' );
+	private static function check_permission() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'wc-mercadolibre-sync' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'No tienes permiso.', 'stockpuente-sync-for-mercado-libre' ) ), 403 );
 		}
 	}
 
 	/** Analiza una tanda de productos. */
 	public static function ajax_preview() {
-		self::check_ajax();
+		check_ajax_referer( 'mlws_bulk', 'nonce' );
+		self::check_permission();
 		$page      = isset( $_POST['page'] ) ? max( 1, absint( $_POST['page'] ) ) : 1;
 		$min_price = isset( $_POST['min_price'] ) ? (float) $_POST['min_price'] : 0;
 		$include   = isset( $_POST['include'] ) ? array_filter( array_map( 'absint', (array) $_POST['include'] ) ) : array();
@@ -301,13 +307,14 @@ class MLWS_Bulk_Page {
 
 	/** El usuario corrige la categoría propuesta de un producto. */
 	public static function ajax_set_category() {
-		self::check_ajax();
+		check_ajax_referer( 'mlws_bulk', 'nonce' );
+		self::check_permission();
 		$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
 		$category   = isset( $_POST['category'] ) ? strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_POST['category'] ) ) ) ) : '';
 		$product    = $product_id ? wc_get_product( $product_id ) : null;
 
 		if ( ! $product || $product->get_meta( '_mlws_item_id' ) || '' === $category ) {
-			wp_send_json_error( array( 'message' => __( 'No se puede cambiar la categoría de este producto.', 'wc-mercadolibre-sync' ) ) );
+			wp_send_json_error( array( 'message' => __( 'No se puede cambiar la categoría de este producto.', 'stockpuente-sync-for-mercado-libre' ) ) );
 		}
 
 		$info = MLWS_Product_Mapper::category_info( $category );
@@ -328,7 +335,8 @@ class MLWS_Bulk_Page {
 
 	/** Guarda la categoría y los atributos sugeridos y encola la publicación. */
 	public static function ajax_publish() {
-		self::check_ajax();
+		check_ajax_referer( 'mlws_bulk', 'nonce' );
+		self::check_permission();
 		$ids = isset( $_POST['ids'] ) ? array_slice( array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ), 0, self::MAX_IDS ) : array();
 
 		$queued  = 0;

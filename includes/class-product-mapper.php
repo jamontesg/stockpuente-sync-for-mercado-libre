@@ -2,7 +2,7 @@
 /**
  * Convierte un producto de WooCommerce en el payload que espera Mercado Libre.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -189,7 +189,7 @@ class MLWS_Product_Mapper {
 			if ( $size && max( $size ) >= self::MIN_PICTURE_SIZE && min( $size ) < self::RECOMMENDED_PICTURE_SIZE ) {
 				$warnings[] = sprintf(
 					/* translators: 1: archivo, 2: ancho, 3: alto, 4: tamaño recomendado */
-					__( 'La imagen %1$s mide %2$d×%3$d px. Mercado Libre recomienda %4$d×%4$d px: más pequeña puede ser rechazada al recortarle los márgenes.', 'wc-mercadolibre-sync' ),
+					__( 'La imagen %1$s mide %2$d×%3$d px. Mercado Libre recomienda %4$d×%4$d px: más pequeña puede ser rechazada al recortarle los márgenes.', 'stockpuente-sync-for-mercado-libre' ),
 					self::picture_label( $id ),
 					$size[0],
 					$size[1],
@@ -320,7 +320,7 @@ class MLWS_Product_Mapper {
 		}
 		$row = $result ? reset( $result ) : null;
 		if ( empty( $row['category_id'] ) ) {
-			return new WP_Error( 'mlws_no_prediction', __( 'Mercado Libre no sugirió ninguna categoría.', 'wc-mercadolibre-sync' ) );
+			return new WP_Error( 'mlws_no_prediction', __( 'Mercado Libre no sugirió ninguna categoría.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 		$attributes = array();
 		foreach ( (array) ( $row['attributes'] ?? array() ) as $attr ) {
@@ -344,39 +344,39 @@ class MLWS_Product_Mapper {
 		$missing = array();
 
 		if ( '' === trim( self::title( $product ) ) ) {
-			$missing[] = __( 'título', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'título', 'stockpuente-sync-for-mercado-libre' );
 		}
 		if ( '' === self::description( $product ) ) {
-			$missing[] = __( 'descripción', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'descripción', 'stockpuente-sync-for-mercado-libre' );
 		}
 		if ( '' === trim( (string) $product->get_sku() ) ) {
-			$missing[] = __( 'SKU', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'SKU', 'stockpuente-sync-for-mercado-libre' );
 		}
 		if ( ! self::image_ids( $product ) ) {
-			$missing[] = __( 'al menos una imagen', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'al menos una imagen', 'stockpuente-sync-for-mercado-libre' );
 		}
 		$small = self::small_pictures( $product );
 		if ( $small ) {
 			$missing[] = sprintf(
 				/* translators: 1: tamaño mínimo, 2: lista de imágenes */
-				__( 'imágenes de al menos %1$d px (más pequeñas: %2$s)', 'wc-mercadolibre-sync' ),
+				__( 'imágenes de al menos %1$d px (más pequeñas: %2$s)', 'stockpuente-sync-for-mercado-libre' ),
 				self::MIN_PICTURE_SIZE,
 				implode( ', ', $small )
 			);
 		}
 		if ( (float) $product->get_price() <= 0 ) {
-			$missing[] = __( 'precio', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'precio', 'stockpuente-sync-for-mercado-libre' );
 		}
 
 		// Stock sin mirar si el producto está publicado: eso se revisa aparte.
 		$stock = $product->managing_stock() ? (int) $product->get_stock_quantity() : ( $product->is_in_stock() ? 1 : 0 );
 		if ( $stock < 1 ) {
-			$missing[] = __( 'stock (mínimo 1)', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'stock (mínimo 1)', 'stockpuente-sync-for-mercado-libre' );
 		}
 
 		$category = null === $category ? (string) $product->get_meta( '_mlws_category_id' ) : (string) $category;
 		if ( '' === $category ) {
-			$missing[] = __( 'categoría de Mercado Libre', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'categoría de Mercado Libre', 'stockpuente-sync-for-mercado-libre' );
 			return $missing;
 		}
 
@@ -384,14 +384,14 @@ class MLWS_Product_Mapper {
 		if ( is_wp_error( $info ) ) {
 			$data = $info->get_error_data();
 			if ( isset( $data['status'] ) && 404 === (int) $data['status'] ) {
-				$missing[] = __( 'una categoría de Mercado Libre válida', 'wc-mercadolibre-sync' );
+				$missing[] = __( 'una categoría de Mercado Libre válida', 'stockpuente-sync-for-mercado-libre' );
 			}
 			// Si ML no respondió, no se pueden revisar los atributos; los valida ML al publicar.
 			return $missing;
 		}
 
 		if ( ! $info['leaf'] ) {
-			$missing[] = __( 'una subcategoría final (la elegida tiene subcategorías)', 'wc-mercadolibre-sync' );
+			$missing[] = __( 'una subcategoría final (la elegida tiene subcategorías)', 'stockpuente-sync-for-mercado-libre' );
 		}
 
 		$provided = array();
@@ -402,7 +402,7 @@ class MLWS_Product_Mapper {
 			// Solo bloquean los obligatorios; los recomendados se muestran en la ficha.
 			if ( $attr['required'] && empty( $provided[ $attr['id'] ] ) ) {
 				/* translators: %s: nombre del atributo en Mercado Libre */
-				$missing[] = sprintf( __( 'atributo "%s"', 'wc-mercadolibre-sync' ), $attr['name'] );
+				$missing[] = sprintf( __( 'atributo "%s"', 'stockpuente-sync-for-mercado-libre' ), $attr['name'] );
 			}
 		}
 

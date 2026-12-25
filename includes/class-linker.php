@@ -6,7 +6,7 @@
  * el ID de la publicación en el producto; después Woo sobrescribe precio, stock y
  * fotos en ML.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -26,7 +26,7 @@ class MLWS_Linker {
 	public static function scan_page( $scroll_id = '' ) {
 		$account = MLWS_Settings::account();
 		if ( empty( $account['id'] ) ) {
-			return new WP_Error( 'mlws_not_connected', __( 'La tienda no está conectada con Mercado Libre.', 'wc-mercadolibre-sync' ) );
+			return new WP_Error( 'mlws_not_connected', __( 'La tienda no está conectada con Mercado Libre.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 
 		$query = array(
@@ -110,9 +110,10 @@ class MLWS_Linker {
 				$row['product'] = self::product_summary( $product );
 				$other          = (string) $product->get_meta( '_mlws_item_id' );
 				if ( $other ) {
-					$row['note'] = sprintf( __( 'El producto con este SKU ya está vinculado a %s.', 'wc-mercadolibre-sync' ), $other );
+					/* translators: %s: ID de la publicación en Mercado Libre */
+					$row['note'] = sprintf( __( 'El producto con este SKU ya está vinculado a %s.', 'stockpuente-sync-for-mercado-libre' ), $other );
 				} elseif ( ! $product->is_type( 'simple' ) ) {
-					$row['note'] = __( 'El producto de Woo con este SKU no es simple.', 'wc-mercadolibre-sync' );
+					$row['note'] = __( 'El producto de Woo con este SKU no es simple.', 'stockpuente-sync-for-mercado-libre' );
 				} else {
 					$row['state'] = 'sku_match';
 				}
@@ -124,10 +125,10 @@ class MLWS_Linker {
 
 	private static function unsupported_reason( array $item ) {
 		if ( ! empty( $item['variations'] ) ) {
-			return __( 'Tiene variaciones: todavía no se soportan.', 'wc-mercadolibre-sync' );
+			return __( 'Tiene variaciones: todavía no se soportan.', 'stockpuente-sync-for-mercado-libre' );
 		}
 		if ( isset( $item['status'] ) && in_array( $item['status'], array( 'closed', 'inactive' ), true ) ) {
-			return __( 'La publicación está finalizada.', 'wc-mercadolibre-sync' );
+			return __( 'La publicación está finalizada.', 'stockpuente-sync-for-mercado-libre' );
 		}
 		return '';
 	}
@@ -162,19 +163,21 @@ class MLWS_Linker {
 	public static function link( $item_id, $product_id ) {
 		$product = wc_get_product( $product_id );
 		if ( ! $product ) {
-			return new WP_Error( 'mlws_no_product', __( 'No existe ese producto en Woo.', 'wc-mercadolibre-sync' ) );
+			return new WP_Error( 'mlws_no_product', __( 'No existe ese producto en Woo.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 		if ( ! $product->is_type( 'simple' ) ) {
-			return new WP_Error( 'mlws_unsupported', __( 'Por ahora solo se pueden vincular productos simples.', 'wc-mercadolibre-sync' ) );
+			return new WP_Error( 'mlws_unsupported', __( 'Por ahora solo se pueden vincular productos simples.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 
 		$current = (string) $product->get_meta( '_mlws_item_id' );
 		if ( $current && $current !== $item_id ) {
-			return new WP_Error( 'mlws_already_linked', sprintf( __( 'Ese producto ya está vinculado a %s. Desvincúlalo primero.', 'wc-mercadolibre-sync' ), $current ) );
+			/* translators: %s: ID de la publicación en Mercado Libre */
+			return new WP_Error( 'mlws_already_linked', sprintf( __( 'Ese producto ya está vinculado a %s. Desvincúlalo primero.', 'stockpuente-sync-for-mercado-libre' ), $current ) );
 		}
 		$owner = MLWS_Webhook::find_product( $item_id );
 		if ( $owner && $owner->get_id() !== $product->get_id() ) {
-			return new WP_Error( 'mlws_item_taken', sprintf( __( 'Esa publicación ya está vinculada al producto #%d.', 'wc-mercadolibre-sync' ), $owner->get_id() ) );
+			/* translators: %d: ID del producto de WooCommerce */
+			return new WP_Error( 'mlws_item_taken', sprintf( __( 'Esa publicación ya está vinculada al producto #%d.', 'stockpuente-sync-for-mercado-libre' ), $owner->get_id() ) );
 		}
 
 		// Se vuelve a pedir la publicación para no confiar en lo que mandó el navegador.
@@ -184,7 +187,7 @@ class MLWS_Linker {
 		}
 		$account = MLWS_Settings::account();
 		if ( empty( $account['id'] ) || (int) $item['seller_id'] !== (int) $account['id'] ) {
-			return new WP_Error( 'mlws_not_owner', __( 'Esa publicación no pertenece a la cuenta conectada.', 'wc-mercadolibre-sync' ) );
+			return new WP_Error( 'mlws_not_owner', __( 'Esa publicación no pertenece a la cuenta conectada.', 'stockpuente-sync-for-mercado-libre' ) );
 		}
 		$reason = self::unsupported_reason( $item );
 		if ( $reason ) {

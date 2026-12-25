@@ -4,7 +4,7 @@
  *
  * Devuelve el cuerpo decodificado como array o un WP_Error con el mensaje de ML.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;

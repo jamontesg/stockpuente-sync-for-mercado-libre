@@ -5,7 +5,7 @@
  * Guardar un producto solo encola el trabajo; la llamada a la API se hace después,
  * así el editor no espera a ML y los errores temporales se pueden reintentar.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -76,7 +76,7 @@ class MLWS_Sync_Queue {
 		}
 
 		if ( ! $product->is_type( 'simple' ) ) {
-			return self::fail( $product, new WP_Error( 'mlws_unsupported', __( 'Por ahora solo se sincronizan productos simples.', 'wc-mercadolibre-sync' ) ) );
+			return self::fail( $product, new WP_Error( 'mlws_unsupported', __( 'Por ahora solo se sincronizan productos simples.', 'stockpuente-sync-for-mercado-libre' ) ) );
 		}
 
 		$item_id = (string) $product->get_meta( '_mlws_item_id' );
@@ -103,7 +103,7 @@ class MLWS_Sync_Queue {
 		$missing = MLWS_Product_Mapper::missing_fields( $product );
 		if ( $missing ) {
 			/* translators: %s: lista de campos que faltan */
-			return new WP_Error( 'mlws_missing', sprintf( __( 'Para publicar falta: %s.', 'wc-mercadolibre-sync' ), implode( ', ', $missing ) ) );
+			return new WP_Error( 'mlws_missing', sprintf( __( 'Para publicar falta: %s.', 'stockpuente-sync-for-mercado-libre' ), implode( ', ', $missing ) ) );
 		}
 
 		// Si ya hay una publicación con este SKU, no se crea otra: hay que vincularla.
@@ -111,7 +111,8 @@ class MLWS_Sync_Queue {
 		if ( $existing ) {
 			return new WP_Error(
 				'mlws_duplicate',
-				sprintf( __( 'Ya existe la publicación %s con este SKU. Vincúlala en WooCommerce > Vincular con ML en vez de crear otra.', 'wc-mercadolibre-sync' ), $existing )
+				/* translators: %s: ID de la publicación en Mercado Libre */
+				sprintf( __( 'Ya existe la publicación %s con este SKU. Vincúlala en WooCommerce > Vincular con ML en vez de crear otra.', 'stockpuente-sync-for-mercado-libre' ), $existing )
 			);
 		}
 

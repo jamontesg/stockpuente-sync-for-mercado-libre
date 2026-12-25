@@ -6,7 +6,7 @@
  * No confiamos en el contenido de la notificación: con el ID que trae volvemos a
  * pedir el recurso a la API con nuestro token.
  *
- * @package wc-mercadolibre-sync
+ * @package stockpuente-sync-for-mercado-libre
  */
 
 defined( 'ABSPATH' ) || exit;

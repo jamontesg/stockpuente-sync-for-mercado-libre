@@ -203,12 +203,30 @@ class MLWS_Linker {
 		return self::product_summary( $product );
 	}
 
-	/** Quita el vínculo. La publicación en ML queda como está. */
+	/**
+	 * Quita el vínculo. La publicación en ML queda como está. Si ya había terminado, se
+	 * olvida también la categoría: pudo ser el motivo, y al republicar hay que elegirla.
+	 */
 	public static function unlink( $product_id ) {
+		// Primero se desactiva y se vacía la cola: una sincronización pendiente crearía
+		// otra publicación con la categoría anterior.
+		update_post_meta( $product_id, '_mlws_enabled', 'no' );
+		MLWS_Sync_Queue::cancel( $product_id );
+
+		$product = wc_get_product( $product_id );
+		if ( $product ) {
+			MLWS_Item_Status::refresh( array( $product ) );
+		}
+		$status = MLWS_Item_Status::describe( $product_id );
+		if ( $status['ended'] ) {
+			foreach ( array( '_mlws_category_id', '_mlws_suggested_category', '_mlws_suggested_category_name', '_mlws_suggested_attributes' ) as $key ) {
+				delete_post_meta( $product_id, $key );
+			}
+		}
+
 		foreach ( array( '_mlws_item_id', '_mlws_permalink', '_mlws_status', '_mlws_sub_status', MLWS_Item_Status::META_REASON, '_mlws_hash', '_mlws_pictures_hash', '_mlws_last_error', '_mlws_last_sync' ) as $key ) {
 			delete_post_meta( $product_id, $key );
 		}
-		update_post_meta( $product_id, '_mlws_enabled', 'no' );
 	}
 
 	/** Busca en la cuenta del vendedor una publicación con este SKU (para no duplicar). */

@@ -87,17 +87,31 @@ Si lo desactivaste después de activar StockPuente, desactiva y vuelve a activar
 
 La categoría se sugiere a partir del título. Si el título no dice qué es el producto, la sugerencia puede ser absurda: "Promoción 3 productos" puede terminar en Licores. Para corregirlo:
 
-1. Cambia el nombre del producto por uno descriptivo y guarda.
-2. En la caja **Mercado Libre**, pulsa **Desvincular**.
-3. Cambia la categoría: la anterior sigue guardada.
+1. Abre el producto en WordPress y, **antes de cambiar o guardar nada**, pulsa **Desvincular** en la caja **Mercado Libre**.
+2. Cambia el nombre por uno que describa el producto.
+3. Elige la categoría y espera a que aparezca su nombre al lado. Comprueba que sea la correcta. **Cambiar el título no cambia la categoría.**
 4. Marca **Publicar y sincronizar en Mercado Libre** y guarda.
+5. Cuando se publique, vuelve a abrir el producto y confirma que la categoría sea la que elegiste.
 
 No uses **Volver a publicar** en Mercado Libre: la publicación nueva no quedaría vinculada a tu tienda.
+
+Corrige la categoría antes de volver a publicar. Repetir el mismo error puede afectar tu cuenta.
+
+### Cambié la categoría, pero se publicó con la anterior
+
+Es un fallo de la 0.2.11 y anteriores, corregido en la **0.2.12**. Si guardabas el producto y pulsabas **Desvincular** enseguida, la sincronización que quedaba en cola creaba otra publicación con la categoría vieja, y tu cambio se ignoraba sin avisar.
+
+Desde la 0.2.12, desvincular cancela lo que esté en cola y, si la publicación había terminado, borra también la categoría. Si no puedes actualizar todavía, comprueba en **WooCommerce → Estado → Acciones programadas** que no haya ninguna `mlws_sync_product` pendiente antes de desvincular.
+
+### ¿Cómo sé en qué categoría se publicó si Mercado Libre no me deja abrir la publicación?
+
+Es normal que no puedas abrir una publicación finalizada. Mira el campo **Categoría de Mercado Libre** del producto en WordPress. Hazlo antes de desvincular.
 
 ### ¿Cómo evito que pase?
 
 - Usa títulos que digan **qué es, la marca y el contenido**. Evita "Promoción", "Combo" u "Oferta" a secas.
 - Antes de publicar en bloque, lee el nombre que aparece debajo de cada categoría.
+- Después de publicar, mira la comisión. Si es muy distinta de la de tus productos parecidos, revisa la categoría.
 
 ### El título se publicó cortado
 

@@ -47,8 +47,18 @@ class MLWS_Sync_Queue {
 		as_schedule_single_action( time() + $delay, self::HOOK, $args, self::GROUP );
 	}
 
+	/** Quita de la cola lo pendiente de un producto. */
+	public static function cancel( $product_id ) {
+		as_unschedule_all_actions( self::HOOK, array( (int) $product_id ), self::GROUP );
+		delete_post_meta( $product_id, '_mlws_retries' );
+	}
+
 	/** Callback de Action Scheduler. */
 	public static function run( $product_id ) {
+		// Pudo desmarcarse o desvincularse después de entrar en la cola.
+		if ( 'yes' !== get_post_meta( $product_id, '_mlws_enabled', true ) ) {
+			return;
+		}
 		$result = self::sync( $product_id );
 
 		if ( is_wp_error( $result ) && MLWS_API::is_retryable( $result ) ) {

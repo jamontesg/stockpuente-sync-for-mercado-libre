@@ -5,7 +5,7 @@ Tags: mercadolibre, mercado libre, woocommerce, marketplace, stock
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.11
+Stable tag: 0.2.12
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -57,6 +57,13 @@ This service is provided by Mercado Libre. The links below are for Colombia; the
 4. In each product, check "Publicar y sincronizar en Mercado Libre" (Publish and sync) and choose the category.
 
 == Changelog ==
+
+= 0.2.12 =
+* Fixed: unlinking a product with a pending sync could publish it again with the previous category.
+* Products are never published if the sync checkbox is not checked.
+* Unlinking an ended listing also clears its category, so it has to be chosen again.
+* Warning when a category change could not be saved because the product was already published.
+* The unlink button is easier to find and explains what it does.
 
 = 0.2.11 =
 * Listings are read with the new Mercado Libre bulk endpoint, because the previous one was retired. Fixes outdated statuses, the search for listings to link and the duplicate SKU check.

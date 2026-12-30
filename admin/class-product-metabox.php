@@ -99,13 +99,35 @@ class MLWS_Product_Metabox {
 					echo esc_html( sprintf( __( 'Última sincronización: %s', 'stockpuente-sync-for-mercado-libre' ), wp_date( 'Y-m-d H:i', $last_sync ) ) );
 					?>
 				<?php endif; ?>
-				· <button type="button" class="button-link" id="mlws-unlink"><?php esc_html_e( 'Desvincular', 'stockpuente-sync-for-mercado-libre' ); ?></button>
+			</p>
+			<?php $unlink_help = __( 'Separa este producto de su publicación y detiene la sincronización. La publicación no se borra de Mercado Libre. Úsalo para volver a publicar el producto, por ejemplo con otra categoría.', 'stockpuente-sync-for-mercado-libre' ); ?>
+			<p>
+				<button type="button" class="button" id="mlws-unlink" style="color:#b32d2e;border-color:#b32d2e" title="<?php echo esc_attr( $unlink_help ); ?>">
+					<span class="dashicons dashicons-editor-unlink" style="vertical-align:text-bottom" aria-hidden="true"></span>
+					<?php esc_html_e( 'Desvincular', 'stockpuente-sync-for-mercado-libre' ); ?>
+				</button>
+				<?php echo wp_kses_post( wc_help_tip( $unlink_help ) ); ?>
 			</p>
 		<?php else : ?>
 			<p class="description">
 				<?php esc_html_e( '¿Este producto ya está publicado en Mercado Libre?', 'stockpuente-sync-for-mercado-libre' ); ?>
 				<a href="<?php echo esc_url( MLWS_Link_Page::url() ); ?>"><?php esc_html_e( 'Vincúlalo en vez de crear otra publicación', 'stockpuente-sync-for-mercado-libre' ); ?></a>.
 			</p>
+		<?php endif; ?>
+
+		<?php $ignored = $item_id ? (string) get_transient( self::category_notice_key( $product->get_id() ) ) : ''; ?>
+		<?php if ( '' !== $ignored ) : ?>
+			<?php delete_transient( self::category_notice_key( $product->get_id() ) ); ?>
+			<div class="notice notice-error inline" style="padding:8px">
+				<?php
+				printf(
+					/* translators: 1: categoría que se intentó guardar, 2: categoría de la publicación */
+					esc_html__( 'No se guardó la categoría %1$s: el producto ya se había publicado con %2$s. Para cambiarla, finaliza la publicación en Mercado Libre, pulsa "Desvincular" y elige la categoría de nuevo.', 'stockpuente-sync-for-mercado-libre' ),
+					'<strong>' . esc_html( $ignored ) . '</strong>',
+					'<strong>' . esc_html( $category ) . '</strong>'
+				);
+				?>
+			</div>
 		<?php endif; ?>
 
 		<?php
@@ -178,9 +200,14 @@ class MLWS_Product_Metabox {
 
 		update_post_meta( $product_id, '_mlws_enabled', isset( $_POST['mlws_enabled'] ) ? 'yes' : 'no' );
 
-		if ( isset( $_POST['mlws_category_id'] ) && ! get_post_meta( $product_id, '_mlws_item_id', true ) ) {
+		if ( isset( $_POST['mlws_category_id'] ) ) {
 			$category = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_POST['mlws_category_id'] ) ) ) );
-			update_post_meta( $product_id, '_mlws_category_id', $category );
+			if ( ! get_post_meta( $product_id, '_mlws_item_id', true ) ) {
+				update_post_meta( $product_id, '_mlws_category_id', $category );
+			} elseif ( $category !== (string) get_post_meta( $product_id, '_mlws_category_id', true ) ) {
+				// Se publicó mientras la página estaba abierta: el cambio no se puede aplicar.
+				set_transient( self::category_notice_key( $product_id ), $category, HOUR_IN_SECONDS );
+			}
 		}
 
 		$attributes = array();
@@ -193,6 +220,10 @@ class MLWS_Product_Metabox {
 			}
 		}
 		update_post_meta( $product_id, '_mlws_attributes', $attributes );
+	}
+
+	private static function category_notice_key( $product_id ) {
+		return 'mlws_cat_ignored_' . get_current_user_id() . '_' . (int) $product_id;
 	}
 
 	private static function check_permission() {

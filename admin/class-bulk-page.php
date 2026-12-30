@@ -355,8 +355,11 @@ class MLWS_Bulk_Page {
 			}
 
 			// Lo que el usuario ya llenó en la ficha tiene prioridad sobre lo sugerido.
-			$saved_attrs = (array) $product->get_meta( '_mlws_attributes' );
-			update_post_meta( $id, '_mlws_attributes', $saved_attrs + $suggestion['attributes'] );
+			// Lo que viene de los atributos de Woo no se copia: se lee al publicar.
+			$saved_attrs = array_filter( (array) $product->get_meta( '_mlws_attributes' ), 'strlen' );
+			$info        = MLWS_Product_Mapper::category_info( $suggestion['category'] );
+			$from_woo    = is_array( $info ) ? MLWS_Product_Mapper::woo_attributes( $product, $info ) : array();
+			update_post_meta( $id, '_mlws_attributes', $saved_attrs + array_diff_key( $suggestion['attributes'], $from_woo ) );
 			update_post_meta( $id, '_mlws_category_id', $suggestion['category'] );
 			update_post_meta( $id, '_mlws_enabled', 'yes' );
 

@@ -5,7 +5,7 @@ Tags: mercadolibre, mercado libre, woocommerce, marketplace, stock
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.8
+Stable tag: 0.2.9
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -34,7 +34,7 @@ What is sent and when. As with any request made by WordPress, your site address 
 
 * When you connect your account: the Client ID, Client Secret and redirect address of your own Mercado Libre app, plus the authorization code. After that, the Client ID, Client Secret and refresh token are sent periodically to renew the connection.
 * When you ask for a category suggestion or analyze products in bulk: the product name, even if you do not publish the product afterwards.
-* When you publish a product: name, description, price, currency, stock, condition, listing type, category, image addresses and attributes such as SKU, GTIN and brand.
+* When you publish a product: name, description, price, currency, stock, condition, listing type, category, image addresses and attributes such as SKU, GTIN, brand and the product attributes requested by the category.
 * When a synced product changes: price and stock, and the image addresses if the images changed.
 * When you look for existing listings to link, or before publishing: your seller ID and product SKUs or listing IDs.
 
@@ -56,6 +56,9 @@ This service is provided by Mercado Libre. The links below are for Colombia; the
 4. In each product, check "Publicar y sincronizar en Mercado Libre" (Publish and sync) and choose the category.
 
 == Changelog ==
+
+= 0.2.9 =
+* Product attributes from WooCommerce are used automatically when their name matches an attribute requested by the Mercado Libre category.
 
 = 0.2.8 =
 * Security: the notifications URL now includes a secret key. Copy the new URL from WooCommerce > Mercado Libre into your Mercado Libre app.

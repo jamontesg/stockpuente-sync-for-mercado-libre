@@ -44,6 +44,8 @@ class MLWS_Product_Metabox {
 					'loading'    => __( 'Cargando…', 'stockpuente-sync-for-mercado-libre' ),
 					'noResults'  => __( 'Sin sugerencias. Escribe el ID de la categoría a mano.', 'stockpuente-sync-for-mercado-libre' ),
 					'noRequired' => __( 'Esta categoría no pide atributos obligatorios.', 'stockpuente-sync-for-mercado-libre' ),
+					/* translators: %s: valor del atributo en WooCommerce */
+					'fromWoo'    => __( 'Desde WooCommerce: %s', 'stockpuente-sync-for-mercado-libre' ),
 					'saveFirst'  => __( 'Guarda el producto antes de sincronizar.', 'stockpuente-sync-for-mercado-libre' ),
 					'confirmUnlink' => __( 'El producto dejará de sincronizarse con esta publicación. La publicación en Mercado Libre no se borra. ¿Continuar?', 'stockpuente-sync-for-mercado-libre' ),
 				),
@@ -146,7 +148,7 @@ class MLWS_Product_Metabox {
 		<div id="mlws-predictions"></div>
 
 		<h4 style="margin-bottom:4px"><?php esc_html_e( 'Atributos obligatorios', 'stockpuente-sync-for-mercado-libre' ); ?></h4>
-		<p class="description" style="margin-top:0"><?php esc_html_e( 'El SKU y el GTIN de WooCommerce se envían solos si existen.', 'stockpuente-sync-for-mercado-libre' ); ?></p>
+		<p class="description" style="margin-top:0"><?php esc_html_e( 'El SKU, el GTIN y la marca de WooCommerce se envían solos, igual que los atributos del producto que se llamen como los de esta tabla. Lo que escribas aquí tiene prioridad.', 'stockpuente-sync-for-mercado-libre' ); ?></p>
 		<table class="widefat striped" id="mlws-attributes" style="max-width:700px">
 			<tbody>
 			<?php foreach ( $attributes as $id => $value ) : ?>
@@ -242,6 +244,11 @@ class MLWS_Product_Metabox {
 		if ( is_wp_error( $data ) ) {
 			wp_send_json_error( array( 'message' => $data->get_error_message() ) );
 		}
+
+		// Valores que ya están en los atributos de Woo, para mostrarlos en la tabla.
+		$product_id  = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+		$product     = $product_id && current_user_can( 'edit_product', $product_id ) ? wc_get_product( $product_id ) : null;
+		$data['woo'] = (object) ( $product ? MLWS_Product_Mapper::woo_attributes( $product, $data ) : array() );
 
 		wp_send_json_success( $data );
 	}

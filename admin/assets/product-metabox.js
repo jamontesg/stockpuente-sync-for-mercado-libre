@@ -25,8 +25,13 @@
 		return values;
 	}
 
-	function renderAttributes( list, suggested ) {
-		var values = $.extend( {}, suggested || {}, currentValues() );
+	function renderAttributes( list, suggested, woo ) {
+		woo = woo || {};
+		var values = $.extend( {}, suggested || {} );
+		Object.keys( woo ).forEach( function ( id ) {
+			delete values[ id ];
+		} );
+		values = $.extend( values, currentValues() );
 		$attrs.empty();
 
 		if ( ! list.length ) {
@@ -39,6 +44,13 @@
 			var $input = $( '<input type="text" class="regular-text">' )
 				.attr( 'name', 'mlws_attributes[' + attr.id + ']' )
 				.val( values[ attr.id ] || '' );
+
+			// Si el dato ya está en Woo, se envía solo: se muestra sin copiarlo.
+			if ( woo[ attr.id ] ) {
+				$input.attr( 'placeholder', cfg.i18n.fromWoo.replace( '%s', function () {
+					return woo[ attr.id ];
+				} ) );
+			}
 
 			var $cell = $( '<td>' ).append( $input );
 
@@ -65,14 +77,14 @@
 			return;
 		}
 		$( '#mlws-category-name' ).text( cfg.i18n.loading );
-		post( 'mlws_category_attributes', { category: id } ).done( function ( res ) {
+		post( 'mlws_category_attributes', { category: id, product_id: cfg.productId } ).done( function ( res ) {
 			if ( ! res.success ) {
 				$( '#mlws-category-name' ).text( res.data.message );
 				return;
 			}
 			var note = res.data.leaf ? '' : ' ⚠ elige una subcategoría (esta no es final)';
 			$( '#mlws-category-name' ).text( res.data.path + note );
-			renderAttributes( res.data.attributes, suggested );
+			renderAttributes( res.data.attributes, suggested, res.data.woo );
 		} );
 	}
 

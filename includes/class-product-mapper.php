@@ -206,24 +206,27 @@ class MLWS_Product_Mapper {
 	}
 
 	/**
-	 * Atributos para ML: los guardados en la ficha del producto y, si faltan,
-	 * los que se deducen de Woo (SKU, GTIN, marca) y los sugeridos por ML.
+	 * Atributos para ML, por prioridad: los guardados en la ficha del producto, los
+	 * de la pestaña Atributos de Woo que se llaman igual, los sugeridos por ML y los
+	 * que se deducen de Woo (SKU, GTIN, marca).
 	 *
 	 * @param WC_Product  $product  Producto.
 	 * @param string|null $category Categoría a usar (por defecto, la guardada).
 	 * @param array       $extra    Atributos sugeridos [ id => valor ] que no pisan a los guardados.
 	 */
 	public static function attributes( WC_Product $product, $category = null, array $extra = array() ) {
-		$saved      = (array) $product->get_meta( '_mlws_attributes' );
+		$category   = null === $category ? (string) $product->get_meta( '_mlws_category_id' ) : (string) $category;
+		$info       = '' !== $category ? self::category_info( $category ) : null;
+		$info       = is_array( $info ) ? $info : null;
+		$saved      = self::filled( (array) $product->get_meta( '_mlws_attributes' ) );
+		$from_woo   = $info ? self::woo_attributes( $product, $info ) : array();
 		$attributes = array();
 
-		foreach ( $saved + $extra as $id => $value ) {
-			if ( '' !== trim( (string) $value ) ) {
-				$attributes[ $id ] = array(
-					'id'         => $id,
-					'value_name' => (string) $value,
-				);
-			}
+		foreach ( $saved + $from_woo + self::filled( $extra ) as $id => $value ) {
+			$attributes[ $id ] = array(
+				'id'         => $id,
+				'value_name' => (string) $value,
+			);
 		}
 
 		if ( empty( $attributes['SELLER_SKU'] ) && $product->get_sku() ) {
@@ -251,10 +254,6 @@ class MLWS_Product_Mapper {
 				);
 			}
 		}
-
-		$category = null === $category ? (string) $product->get_meta( '_mlws_category_id' ) : (string) $category;
-		$info     = '' !== $category ? self::category_info( $category ) : null;
-		$info     = is_array( $info ) ? $info : null;
 
 		// Sin GTIN, las categorías que lo piden exigen declarar el motivo.
 		if ( $info && empty( $attributes['GTIN'] ) && empty( $attributes['EMPTY_GTIN_REASON'] ) && ! empty( $info['empty_gtin_reason'] ) ) {
@@ -407,6 +406,59 @@ class MLWS_Product_Mapper {
 		}
 
 		return $missing;
+	}
+
+	/** Quita los valores vacíos. */
+	private static function filled( array $values ) {
+		return array_filter(
+			$values,
+			function ( $value ) {
+				return '' !== trim( (string) $value );
+			}
+		);
+	}
+
+	/**
+	 * Atributos del producto en Woo que coinciden, por nombre o ID, con los que pide la
+	 * categoría de ML. Si uno tiene varios valores se omite: no se sabe cuál corresponde.
+	 *
+	 * @param WC_Product $product Producto.
+	 * @param array      $info    Datos de category_info().
+	 * @return array [ id => valor ]
+	 */
+	public static function woo_attributes( WC_Product $product, array $info ) {
+		$values = array();
+		foreach ( $product->get_attributes() as $attribute ) {
+			if ( ! $attribute instanceof WC_Product_Attribute ) {
+				continue;
+			}
+			$options = $attribute->is_taxonomy()
+				? wc_get_product_terms( $product->get_id(), $attribute->get_name(), array( 'fields' => 'names' ) )
+				: $attribute->get_options();
+			$options = self::filled( (array) $options );
+			if ( 1 === count( $options ) ) {
+				$label            = self::normalize( wc_attribute_label( $attribute->get_name(), $product ) );
+				$values[ $label ] = trim( wp_specialchars_decode( (string) reset( $options ), ENT_QUOTES ) );
+			}
+		}
+
+		$found = array();
+		foreach ( $values ? $info['attributes'] : array() as $attr ) {
+			foreach ( array( $attr['name'], $attr['id'] ) as $key ) {
+				$key = self::normalize( $key );
+				if ( isset( $values[ $key ] ) ) {
+					$found[ $attr['id'] ] = $values[ $key ];
+					break;
+				}
+			}
+		}
+		return $found;
+	}
+
+	/** Para comparar nombres sin importar mayúsculas, tildes ni signos. */
+	private static function normalize( $text ) {
+		$text = strtolower( remove_accents( wp_specialchars_decode( (string) $text, ENT_QUOTES ) ) );
+		return trim( preg_replace( '/[^a-z0-9]+/', ' ', $text ) );
 	}
 
 	/**

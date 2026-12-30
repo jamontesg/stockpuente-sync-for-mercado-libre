@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          StockPuente Sync for Mercado Libre
  * Description:          Publica tus productos de WooCommerce en Mercado Libre y sincroniza el stock en ambos sentidos. Gratis y de código abierto.
- * Version:              0.2.8
+ * Version:              0.2.9
  * Requires at least:    6.2
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MLWS_VERSION', '0.2.8' );
+define( 'MLWS_VERSION', '0.2.9' );
 define( 'MLWS_FILE', __FILE__ );
 define( 'MLWS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLWS_URL', plugin_dir_url( __FILE__ ) );

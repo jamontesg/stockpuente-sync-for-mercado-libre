@@ -25,7 +25,7 @@ Se conecta directamente con Mercado Libre mediante una aplicación tuya: no hay 
 ## Qué hace
 
 - **Publica productos** uno por uno o en bloque, con la categoría que sugiere Mercado Libre según el título.
-- **Completa atributos** con los datos de WooCommerce: SKU, GTIN, marca y nombre.
+- **Completa atributos** con los datos de WooCommerce: SKU, GTIN, marca, nombre y los atributos del producto que se llamen igual que en Mercado Libre.
 - **Avisa qué falta** antes de publicar: imágenes, precio, stock, descripción o atributos obligatorios.
 - **Actualiza las publicaciones** cuando cambias el precio, el stock o las imágenes en WooCommerce.
 - **Descuenta el stock en WooCommerce** cuando vendes en Mercado Libre, y lo devuelve si la venta se cancela.
@@ -155,7 +155,7 @@ Algunas categorías exigen además un código de barras real (GTIN o EAN). Escr�
 1. Edita el producto y busca la caja **Mercado Libre**.
 2. Marca **Publicar y sincronizar en Mercado Libre**.
 3. Pulsa **Sugerir según el título** y elige la categoría. Después de publicar, el plugin no permite cambiarla.
-4. Completa los atributos obligatorios y guarda el producto.
+4. Completa los atributos obligatorios que falten y guarda el producto. Los que ya estén en la pestaña **Atributos** de WooCommerce con el mismo nombre y un solo valor se usan solos.
 
 La publicación se crea en segundo plano. La columna **Mercado Libre** del listado de productos muestra su estado.
 

@@ -53,7 +53,9 @@ class MLWS_Bulk_Page {
 					'ready'      => __( 'Listo', 'stockpuente-sync-for-mercado-libre' ),
 					/* translators: %s: lista de campos que faltan */
 					'missing'    => __( 'Falta: %s', 'stockpuente-sync-for-mercado-libre' ),
-					'published'  => __( 'Ya publicado', 'stockpuente-sync-for-mercado-libre' ),
+					'republish'  => __( 'Para publicarlo de nuevo, edita el producto, pulsa "Desvincular" y revisa la categoría.', 'stockpuente-sync-for-mercado-libre' ),
+					'stale'      => __( 'No se pudo consultar a Mercado Libre: este es el último estado conocido.', 'stockpuente-sync-for-mercado-libre' ),
+					'viewItem'   => __( 'Ver publicación', 'stockpuente-sync-for-mercado-libre' ),
 					/* translators: %d: cantidad de productos seleccionados */
 					'publishBtn' => __( 'Publicar seleccionados (%d)', 'stockpuente-sync-for-mercado-libre' ),
 					/* translators: %d: cantidad de productos */
@@ -207,7 +209,7 @@ class MLWS_Bulk_Page {
 		}
 		$query = wc_get_products( $args );
 
-		$rows = array();
+		$selected = array();
 		foreach ( $query->products as $product ) {
 			if ( (float) $product->get_price() < $min_price ) {
 				continue;
@@ -216,7 +218,16 @@ class MLWS_Bulk_Page {
 			if ( $exclude && array_intersect( $exclude, array_map( 'intval', $product->get_category_ids() ) ) ) {
 				continue;
 			}
-			$rows[] = self::describe( $product );
+			$selected[] = $product;
+		}
+
+		// El estado se pide a ML en este momento, sin depender de que haya llegado el aviso.
+		$updated = MLWS_Item_Status::refresh( $selected );
+		$rows    = array();
+		foreach ( $selected as $product ) {
+			$row          = self::describe( $product );
+			$row['stale'] = 'published' === $row['state'] && ! in_array( $product->get_id(), $updated, true );
+			$rows[]       = $row;
 		}
 
 		wp_send_json_success(
@@ -245,7 +256,9 @@ class MLWS_Bulk_Page {
 		);
 
 		if ( $product->get_meta( '_mlws_item_id' ) ) {
-			$row['state'] = 'published';
+			$row['state']     = 'published';
+			$row['status']    = MLWS_Item_Status::describe( $product->get_id() );
+			$row['permalink'] = esc_url_raw( (string) $product->get_meta( '_mlws_permalink' ) );
 			return $row;
 		}
 

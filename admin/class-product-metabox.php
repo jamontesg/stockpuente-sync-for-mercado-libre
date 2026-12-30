@@ -60,12 +60,13 @@ class MLWS_Product_Metabox {
 		}
 		wp_nonce_field( 'mlws_save_product', 'mlws_nonce' );
 
-		$enabled    = 'yes' === $product->get_meta( '_mlws_enabled' );
-		$category   = (string) $product->get_meta( '_mlws_category_id' );
-		$attributes = (array) $product->get_meta( '_mlws_attributes' );
-		$item_id    = (string) $product->get_meta( '_mlws_item_id' );
-		$error      = (string) $product->get_meta( '_mlws_last_error' );
-		$last_sync  = (int) $product->get_meta( '_mlws_last_sync' );
+		$enabled     = 'yes' === $product->get_meta( '_mlws_enabled' );
+		$category    = (string) $product->get_meta( '_mlws_category_id' );
+		$attributes  = (array) $product->get_meta( '_mlws_attributes' );
+		$item_id     = (string) $product->get_meta( '_mlws_item_id' );
+		$error       = (string) $product->get_meta( '_mlws_last_error' );
+		$last_sync   = (int) $product->get_meta( '_mlws_last_sync' );
+		$item_status = MLWS_Item_Status::describe( $product->get_id() );
 		?>
 		<?php if ( ! MLWS_OAuth::is_connected() ) : ?>
 			<p class="notice notice-warning inline" style="padding:8px">
@@ -87,9 +88,9 @@ class MLWS_Product_Metabox {
 			<p>
 				<?php esc_html_e( 'Publicación:', 'stockpuente-sync-for-mercado-libre' ); ?>
 				<a href="<?php echo esc_url( $product->get_meta( '_mlws_permalink' ) ); ?>" target="_blank" rel="noopener"><code><?php echo esc_html( $item_id ); ?></code></a>
-				· <?php esc_html_e( 'Estado:', 'stockpuente-sync-for-mercado-libre' ); ?> <strong><?php echo esc_html( $product->get_meta( '_mlws_status' ) ); ?></strong>
-				<?php if ( $product->get_meta( '_mlws_sub_status' ) ) : ?>
-					(<?php echo esc_html( $product->get_meta( '_mlws_sub_status' ) ); ?>)
+				· <?php esc_html_e( 'Estado:', 'stockpuente-sync-for-mercado-libre' ); ?> <strong<?php echo $item_status['problem'] ? ' style="color:#b32d2e"' : ''; ?>><?php echo esc_html( $item_status['label'] ); ?></strong>
+				<?php if ( $item_status['reason'] ) : ?>
+					(<?php echo esc_html( $item_status['reason'] ); ?>)
 				<?php endif; ?>
 				<?php if ( $last_sync ) : ?>
 					·
@@ -302,10 +303,13 @@ class MLWS_Product_Metabox {
 		}
 		$error   = get_post_meta( $post_id, '_mlws_last_error', true );
 		$item_id = get_post_meta( $post_id, '_mlws_item_id', true );
-		if ( $error ) {
+		$status  = $item_id ? MLWS_Item_Status::describe( $post_id ) : null;
+		if ( $status && $status['problem'] ) {
+			echo '<a style="color:#b32d2e" href="' . esc_url( get_post_meta( $post_id, '_mlws_permalink', true ) ) . '" title="' . esc_attr( $status['reason'] ) . '" target="_blank" rel="noopener">⚠ ' . esc_html( $status['label'] ) . '</a>';
+		} elseif ( $error ) {
 			echo '<span style="color:#b32d2e" title="' . esc_attr( $error ) . '">⚠ ' . esc_html__( 'Error', 'stockpuente-sync-for-mercado-libre' ) . '</span>';
 		} elseif ( $item_id ) {
-			echo '<a href="' . esc_url( get_post_meta( $post_id, '_mlws_permalink', true ) ) . '" target="_blank" rel="noopener">' . esc_html( get_post_meta( $post_id, '_mlws_status', true ) ?: $item_id ) . '</a>';
+			echo '<a href="' . esc_url( get_post_meta( $post_id, '_mlws_permalink', true ) ) . '" target="_blank" rel="noopener">' . esc_html( $status['label'] ) . '</a>';
 		} else {
 			esc_html_e( 'Pendiente', 'stockpuente-sync-for-mercado-libre' );
 		}

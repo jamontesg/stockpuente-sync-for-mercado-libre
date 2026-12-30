@@ -23,9 +23,31 @@
 		return $.post( cfg.ajaxUrl, $.extend( { action: action, nonce: cfg.nonce }, data ) );
 	}
 
+	// Estado de la publicación en Mercado Libre, con el motivo si ML la frenó.
+	function publishedCell( row ) {
+		var $cell = $( '<td>' ).append(
+			$( '<span>' ).css( 'color', row.status.problem ? '#b32d2e' : '' ).text( row.status.label )
+		);
+		if ( row.status.reason ) {
+			$cell.append( $( '<br>' ), $( '<small>' ).text( row.status.reason ) );
+		}
+		if ( row.stale ) {
+			$cell.append( $( '<br>' ), $( '<small style="color:#996800">' ).text( t.stale ) );
+		}
+		if ( row.status.ended ) {
+			$cell.append( $( '<br>' ), $( '<small>' ).text( t.republish ) );
+		}
+		if ( row.permalink ) {
+			$cell.append( $( '<br>' ), $( '<small>' ).append(
+				$( '<a target="_blank" rel="noopener">' ).attr( 'href', row.permalink ).text( t.viewItem )
+			) );
+		}
+		return $cell;
+	}
+
 	function stateCell( row ) {
 		if ( row.state === 'published' ) {
-			return $( '<td>' ).text( t.published );
+			return publishedCell( row );
 		}
 		if ( row.state === 'ready' ) {
 			var $cell = $( '<td>' ).append( $( '<span style="color:#008a20">' ).text( '✓ ' + t.ready ) );

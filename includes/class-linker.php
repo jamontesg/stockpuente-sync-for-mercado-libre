@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 class MLWS_Linker {
 
 	const PAGE_SIZE  = 100;
-	const MULTIGET   = 20; // Máximo de IDs que acepta /items?ids=.
+	const MULTIGET   = 20; // Máximo de IDs que acepta /items/bulk.
 	const ATTRIBUTES = 'id,title,price,currency_id,available_quantity,status,permalink,thumbnail,seller_id,category_id,seller_custom_field,attributes,variations';
 
 	/**
@@ -46,20 +46,12 @@ class MLWS_Linker {
 		$rows = array();
 
 		foreach ( array_chunk( $ids, self::MULTIGET ) as $chunk ) {
-			$items = MLWS_API::get(
-				'/items',
-				array(
-					'ids'        => implode( ',', $chunk ),
-					'attributes' => self::ATTRIBUTES,
-				)
-			);
+			$items = MLWS_API::items( $chunk, self::ATTRIBUTES );
 			if ( is_wp_error( $items ) ) {
 				return $items;
 			}
-			foreach ( $items as $entry ) {
-				if ( isset( $entry['code'] ) && 200 === (int) $entry['code'] && ! empty( $entry['body']['id'] ) ) {
-					$rows[] = self::describe( $entry['body'] );
-				}
+			foreach ( $items as $item ) {
+				$rows[] = self::describe( $item );
 			}
 		}
 
@@ -213,7 +205,7 @@ class MLWS_Linker {
 
 	/** Quita el vínculo. La publicación en ML queda como está. */
 	public static function unlink( $product_id ) {
-		foreach ( array( '_mlws_item_id', '_mlws_permalink', '_mlws_status', '_mlws_sub_status', '_mlws_hash', '_mlws_pictures_hash', '_mlws_last_error', '_mlws_last_sync' ) as $key ) {
+		foreach ( array( '_mlws_item_id', '_mlws_permalink', '_mlws_status', '_mlws_sub_status', MLWS_Item_Status::META_REASON, '_mlws_hash', '_mlws_pictures_hash', '_mlws_last_error', '_mlws_last_sync' ) as $key ) {
 			delete_post_meta( $product_id, $key );
 		}
 		update_post_meta( $product_id, '_mlws_enabled', 'no' );
@@ -231,14 +223,15 @@ class MLWS_Linker {
 		}
 		// Las publicaciones finalizadas no cuentan como duplicado.
 		$ids   = array_slice( (array) $search['results'], 0, self::MULTIGET );
-		$items = MLWS_API::get( '/items', array( 'ids' => implode( ',', $ids ), 'attributes' => 'id,status' ) );
+		$items = MLWS_API::items( $ids, 'id,status,sub_status' );
 		if ( is_wp_error( $items ) ) {
 			return (string) reset( $ids ); // Ante la duda, mejor no duplicar.
 		}
-		foreach ( $items as $entry ) {
-			$status = $entry['body']['status'] ?? '';
-			if ( ! empty( $entry['body']['id'] ) && ! in_array( $status, array( 'closed', 'inactive' ), true ) ) {
-				return (string) $entry['body']['id'];
+		foreach ( $items as $id => $item ) {
+			$ended = in_array( $item['status'] ?? '', array( 'closed', 'inactive' ), true )
+				|| array_intersect( array( 'forbidden', 'deleted' ), (array) ( $item['sub_status'] ?? array() ) );
+			if ( ! $ended ) {
+				return (string) $id;
 			}
 		}
 		return '';

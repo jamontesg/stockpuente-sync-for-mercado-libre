@@ -5,7 +5,7 @@ Tags: mercadolibre, mercado libre, woocommerce, marketplace, stock
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.9
+Stable tag: 0.2.11
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,7 @@ What is sent and when. As with any request made by WordPress, your site address 
 * When you ask for a category suggestion or analyze products in bulk: the product name, even if you do not publish the product afterwards.
 * When you publish a product: name, description, price, currency, stock, condition, listing type, category, image addresses and attributes such as SKU, GTIN, brand and the product attributes requested by the category.
 * When a synced product changes: price and stock, and the image addresses if the images changed.
+* When you analyze products in bulk, or Mercado Libre reports a change in a listing: the listing IDs, to check their status.
 * When you look for existing listings to link, or before publishing: your seller ID and product SKUs or listing IDs.
 
 What is received. Mercado Libre notifies your site when an order or a listing changes, and the plugin then requests its details using the order or listing ID. Order details may include buyer data. The plugin only uses the order status, items and quantities to adjust stock, and stores the order ID and whether its stock was deducted or restored. It does not store buyer data.
@@ -56,6 +57,13 @@ This service is provided by Mercado Libre. The links below are for Colombia; the
 4. In each product, check "Publicar y sincronizar en Mercado Libre" (Publish and sync) and choose the category.
 
 == Changelog ==
+
+= 0.2.11 =
+* Listings are read with the new Mercado Libre bulk endpoint, because the previous one was retired. Fixes outdated statuses, the search for listings to link and the duplicate SKU check.
+
+= 0.2.10 =
+* Bulk publishing shows the current status of each listing (active, paused, under review or ended by Mercado Libre) and the reason when available.
+* Listing statuses are shown in plain language in the product list and the product screen.
 
 = 0.2.9 =
 * Product attributes from WooCommerce are used automatically when their name matches an attribute requested by the Mercado Libre category.

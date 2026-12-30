@@ -171,16 +171,9 @@ class MLWS_Webhook {
 	/** Refresca el estado de la publicación (por ejemplo, si ML la pausó por moderación). */
 	public static function refresh_item( $item_id ) {
 		$product = self::find_product( $item_id );
-		if ( ! $product ) {
-			return;
+		if ( $product ) {
+			MLWS_Item_Status::refresh( array( $product ) );
 		}
-		$item = MLWS_API::get( '/items/' . rawurlencode( $item_id ), array( 'attributes' => 'id,status,sub_status,permalink' ) );
-		if ( is_wp_error( $item ) ) {
-			return;
-		}
-		$product->update_meta_data( '_mlws_status', isset( $item['status'] ) ? $item['status'] : '' );
-		$product->update_meta_data( '_mlws_sub_status', isset( $item['sub_status'] ) ? implode( ', ', (array) $item['sub_status'] ) : '' );
-		$product->save_meta_data();
 	}
 
 	public static function find_product( $item_id ) {

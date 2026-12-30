@@ -166,6 +166,8 @@ La publicación se crea en segundo plano. La columna **Mercado Libre** del lista
 3. Pulsa **Analizar productos** y revisa la categoría propuesta para cada uno.
 4. Selecciona los que quieras y pulsa **Publicar seleccionados**.
 
+Los productos ya publicados muestran su estado actual en Mercado Libre. Si Mercado Libre finalizó una publicación, verás el motivo cuando esté disponible.
+
 ## Cómo funciona la sincronización
 
 | Cuando pasa esto | El plugin hace esto |

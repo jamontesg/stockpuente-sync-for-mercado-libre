@@ -25,6 +25,52 @@ class MLWS_API {
 		return self::request( 'PUT', $path, $body );
 	}
 
+	/**
+	 * Lee varias publicaciones. Usa /items/bulk (ML retiró /items?ids=) y pide una por
+	 * una las que no vengan en la respuesta.
+	 *
+	 * @param string[] $ids        IDs de publicaciones, máximo 20.
+	 * @param string   $attributes Campos separados por comas; debe incluir "id".
+	 * @return array|WP_Error [ id => publicación ]. Error solo si no se pudo leer ninguna.
+	 */
+	public static function items( array $ids, $attributes ) {
+		if ( ! $ids ) {
+			return array();
+		}
+		$found    = array();
+		$response = self::get(
+			'/items/bulk',
+			array(
+				'ids'        => implode( ',', $ids ),
+				'attributes' => 'body.' . str_replace( ',', ',body.', $attributes ),
+			)
+		);
+		if ( is_wp_error( $response ) && ( self::is_retryable( $response ) || 'mlws_api_error' !== $response->get_error_code() ) ) {
+			return $response;
+		}
+		foreach ( is_wp_error( $response ) ? array() : $response as $entry ) {
+			$body = is_array( $entry ) && isset( $entry['body'] ) ? (array) $entry['body'] : array();
+			$code = (int) ( $entry['status_code'] ?? $entry['code'] ?? 200 );
+			if ( 200 === $code && ! empty( $body['id'] ) ) {
+				$found[ (string) $body['id'] ] = $body;
+			}
+		}
+
+		$error = null;
+		foreach ( array_diff( $ids, array_keys( $found ) ) as $id ) {
+			$item = self::get( '/items/' . rawurlencode( $id ), array( 'attributes' => $attributes ) );
+			if ( is_wp_error( $item ) ) {
+				$error = $item;
+				if ( self::is_retryable( $item ) ) {
+					break; // ML no responde o pide bajar el ritmo: no insistir.
+				}
+			} elseif ( ! empty( $item['id'] ) ) {
+				$found[ (string) $item['id'] ] = $item;
+			}
+		}
+		return ! $found && $error ? $error : $found;
+	}
+
 	public static function request( $method, $path, $body = null, $query = array(), $auth = true, $retry = true ) {
 		$url = self::ROOT . '/' . ltrim( $path, '/' );
 		if ( $query ) {

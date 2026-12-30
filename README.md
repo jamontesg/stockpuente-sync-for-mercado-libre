@@ -193,13 +193,15 @@ Los productos ya publicados muestran su estado actual en Mercado Libre. Si Merca
 | "Ya existe la publicación … con este SKU" | Vincúlala en **WooCommerce → Vincular con ML** en vez de crear otra. |
 | Mercado Libre rechaza una imagen | Usa una de al menos 1200 × 1200 px y comprueba que su dirección sea pública. |
 
+Hay más casos y soluciones en las [preguntas frecuentes](docs/preguntas-frecuentes.md).
+
 El detalle de cada error queda en **WooCommerce → Estado → Registros**, en la fuente `mercadolibre-sync`.
 
 ¿Encontraste un error? [Abre un issue](https://github.com/jamontesg/stockpuente-sync-for-mercado-libre/issues) con los pasos para reproducirlo y el mensaje del registro, sin credenciales ni datos de clientes.
 
 ## Actualizar y desinstalar
 
-**Actualizar:** descarga de nuevo el ZIP, súbelo desde **Plugins → Añadir nuevo → Subir plugin** y confirma que quieres reemplazar la versión instalada. Los cambios de cada versión están en [readme.txt](readme.txt).
+**Actualizar:** descarga de nuevo el ZIP, súbelo desde **Plugins → Añadir nuevo → Subir plugin** y confirma que quieres reemplazar la versión instalada. Si vienes de la 0.2.7 o anterior, copia también la nueva **URL de notificaciones** en el DevCenter: sin ella, las ventas no descuentan stock. Los cambios de cada versión están en [readme.txt](readme.txt).
 
 **Desinstalar:** al borrar el plugin se eliminan los ajustes, las credenciales y la conexión. Se conservan los vínculos entre productos y publicaciones, por si lo reinstalas. Tus publicaciones en Mercado Libre no se borran.
 

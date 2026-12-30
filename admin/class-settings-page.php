@@ -58,10 +58,16 @@ class MLWS_Settings_Page {
 		return $out;
 	}
 
+	/** Solo en el escritorio, Plugins, productos y las pantallas de WooCommerce. */
 	public static function reauth_notice() {
+		$screen = get_current_screen();
+		$id     = $screen ? $screen->id : '';
+		if ( ! in_array( $id, array( 'dashboard', 'plugins', 'product', 'edit-product' ), true ) && false === strpos( $id, 'woocommerce' ) ) {
+			return;
+		}
 		if ( get_option( MLWS_OAuth::NEEDS_AUTH ) && current_user_can( 'manage_woocommerce' ) ) {
 			printf(
-				'<div class="notice notice-error"><p>%s <a href="%s">%s</a></p></div>',
+				'<div class="notice notice-error is-dismissible"><p>%s <a href="%s">%s</a></p></div>',
 				esc_html__( 'Se perdió la conexión con Mercado Libre y la sincronización está detenida.', 'stockpuente-sync-for-mercado-libre' ),
 				esc_url( self::url() ),
 				esc_html__( 'Volver a conectar', 'stockpuente-sync-for-mercado-libre' )
@@ -112,7 +118,7 @@ class MLWS_Settings_Page {
 					</li>
 					<li><?php esc_html_e( 'En "URI de redirect" pega esta dirección:', 'stockpuente-sync-for-mercado-libre' ); ?><br>
 						<input type="text" class="large-text code" readonly onclick="this.select()" value="<?php echo esc_attr( MLWS_OAuth::redirect_uri() ); ?>"></li>
-					<li><?php esc_html_e( 'En "URL de notificaciones" pega esta otra y marca los tópicos Orders e Items:', 'stockpuente-sync-for-mercado-libre' ); ?><br>
+					<li><?php esc_html_e( 'En "URL de notificaciones" pega esta otra y marca los tópicos Orders e Items. Incluye una clave secreta, no la compartas:', 'stockpuente-sync-for-mercado-libre' ); ?><br>
 						<input type="text" class="large-text code" readonly onclick="this.select()" value="<?php echo esc_attr( MLWS_Webhook::url() ); ?>"></li>
 					<li><?php esc_html_e( 'Activa los permisos de lectura y escritura, guarda la app y copia aquí abajo el Client ID y el Client Secret.', 'stockpuente-sync-for-mercado-libre' ); ?></li>
 				</ol>

@@ -24,7 +24,7 @@ En tu WordPress, ve a **WooCommerce → Mercado Libre**. En el recuadro **"1. Cr
 | En el plugin | Ejemplo | Dónde va en Mercado Libre |
 |---|---|---|
 | URI de redirect | `https://tutienda.com/wp-json/mlws/v1/oauth` | **Redirect URIs** |
-| URL de notificaciones | `https://tutienda.com/wp-json/mlws/v1/notifications` | **Notificaciones callbacks URL** |
+| URL de notificaciones | `https://tutienda.com/wp-json/mlws/v1/notifications/CLAVE-SECRETA` | **Notificaciones callbacks URL** |
 
 Usa siempre las que muestra tu plugin: Mercado Libre exige que la URI de redirect coincida exactamente.
 

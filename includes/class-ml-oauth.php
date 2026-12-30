@@ -125,6 +125,7 @@ class MLWS_OAuth {
 				),
 				false
 			);
+			MLWS_Webhook::mark_connected();
 		}
 
 		self::back( 'connected' );

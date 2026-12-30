@@ -4,7 +4,8 @@
  *
  * ML espera una respuesta 200 rápida, así que el endpoint solo encola el trabajo.
  * No confiamos en el contenido de la notificación: con el ID que trae volvemos a
- * pedir el recurso a la API con nuestro token.
+ * pedir el recurso a la API con nuestro token. La URL incluye una clave secreta:
+ * sin ella, la petición se rechaza.
  *
  * @package stockpuente-sync-for-mercado-libre
  */
@@ -16,27 +17,57 @@ class MLWS_Webhook {
 	const ORDER_HOOK = 'mlws_process_order';
 	const ITEM_HOOK  = 'mlws_refresh_item';
 	const ORDERS_LOG = 'mlws_processed_orders';
-	const MAX_LOG    = 1000;
+	const KEY        = 'mlws_webhook_key';
+	const SINCE      = 'mlws_connected_since';
 
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 		add_action( self::ORDER_HOOK, array( __CLASS__, 'process_order' ), 10, 1 );
 		add_action( self::ITEM_HOOK, array( __CLASS__, 'refresh_item' ), 10, 1 );
+
+		// Instalaciones que ya estaban conectadas antes de que existiera esta fecha.
+		if ( false === get_option( self::SINCE ) && MLWS_OAuth::is_connected() ) {
+			self::mark_connected();
+		}
+	}
+
+	/**
+	 * Guarda desde cuándo está conectada la cuenta. Las ventas anteriores no tocan el
+	 * stock. Al reconectar la misma cuenta se conserva la fecha original.
+	 */
+	public static function mark_connected() {
+		$account = MLWS_Settings::account();
+		$user_id = isset( $account['id'] ) ? (int) $account['id'] : 0;
+		$since   = (array) get_option( self::SINCE, array() );
+		if ( $user_id && ( empty( $since['time'] ) || (int) $since['user_id'] !== $user_id ) ) {
+			update_option( self::SINCE, array( 'user_id' => $user_id, 'time' => time() ) );
+		}
 	}
 
 	/** URL que el usuario registra como "URL de notificaciones" en su app de ML. */
 	public static function url() {
-		return rest_url( 'mlws/v1/notifications' );
+		$key = (string) get_option( self::KEY, '' );
+		if ( '' === $key ) {
+			$key = wp_generate_password( 40, false );
+			update_option( self::KEY, $key, false );
+		}
+		return rest_url( 'mlws/v1/notifications/' . $key );
+	}
+
+	/** Solo Mercado Libre conoce la clave, porque va en la URL registrada en la app del vendedor. */
+	public static function check_key( WP_REST_Request $request ) {
+		$key = (string) get_option( self::KEY, '' );
+		return '' !== $key && hash_equals( $key, (string) $request->get_param( 'key' ) );
 	}
 
 	public static function register_routes() {
 		register_rest_route(
 			'mlws/v1',
-			'/notifications',
+			'/notifications/(?P<key>[A-Za-z0-9]+)',
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'handle' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( __CLASS__, 'check_key' ),
 			)
 		);
 	}
@@ -90,6 +121,10 @@ class MLWS_Webhook {
 		$status = isset( $order['status'] ) ? $order['status'] : '';
 
 		if ( 'paid' === $status && '' === $state ) {
+			if ( ! self::is_after_connection( $order ) ) {
+				MLWS_Logger::log( sprintf( 'Orden ML %s ignorada: es anterior a la conexión de la cuenta.', $order_id ) );
+				return;
+			}
 			$action = 'decrease';
 			$log[ $order_id ] = 'deducted';
 		} elseif ( 'cancelled' === $status && 'deducted' === $state ) {
@@ -100,9 +135,7 @@ class MLWS_Webhook {
 		}
 
 		// Guardamos antes de tocar el stock para que un reintento no lo descuente dos veces.
-		if ( count( $log ) > self::MAX_LOG ) {
-			$log = array_slice( $log, -self::MAX_LOG, null, true );
-		}
+		// El registro no se recorta: olvidar una orden permitiría descontarla de nuevo.
 		update_option( self::ORDERS_LOG, $log, false );
 
 		foreach ( (array) $order['order_items'] as $line ) {
@@ -125,6 +158,14 @@ class MLWS_Webhook {
 
 			MLWS_Logger::log( sprintf( 'Orden ML %s: stock de producto %d %s en %d (ahora %s)', $order_id, $product->get_id(), 'decrease' === $action ? 'bajó' : 'subió', $quantity, $new_stock ) );
 		}
+	}
+
+	/** ML pone date_closed cuando la venta se confirma y descuenta su stock. */
+	private static function is_after_connection( array $order ) {
+		$date  = ! empty( $order['date_closed'] ) ? $order['date_closed'] : ( $order['date_created'] ?? '' );
+		$time  = $date ? strtotime( (string) $date ) : false;
+		$since = (array) get_option( self::SINCE, array() );
+		return $time && ! empty( $since['time'] ) && $time >= (int) $since['time'];
 	}
 
 	/** Refresca el estado de la publicación (por ejemplo, si ML la pausó por moderación). */

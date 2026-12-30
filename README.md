@@ -60,9 +60,9 @@ Países disponibles: Argentina, Brasil, Chile, Colombia, Ecuador, México, Perú
 | Dirección | Ejemplo |
 |---|---|
 | URI de redirect | `https://tutienda.com/wp-json/mlws/v1/oauth` |
-| URL de notificaciones | `https://tutienda.com/wp-json/mlws/v1/notifications` |
+| URL de notificaciones | `https://tutienda.com/wp-json/mlws/v1/notifications/CLAVE-SECRETA` |
 
-Copia siempre las que muestra tu plugin, no las del ejemplo.
+Copia siempre las que muestra tu plugin, no las del ejemplo. La URL de notificaciones incluye una clave secreta: no la compartas.
 
 ## 2. Crear la aplicación en Mercado Libre
 

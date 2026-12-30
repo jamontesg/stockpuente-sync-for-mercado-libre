@@ -5,7 +5,7 @@ Tags: mercadolibre, mercado libre, woocommerce, marketplace, stock
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.7
+Stable tag: 0.2.8
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -56,6 +56,11 @@ This service is provided by Mercado Libre. The links below are for Colombia; the
 4. In each product, check "Publicar y sincronizar en Mercado Libre" (Publish and sync) and choose the category.
 
 == Changelog ==
+
+= 0.2.8 =
+* Security: the notifications URL now includes a secret key. Copy the new URL from WooCommerce > Mercado Libre into your Mercado Libre app.
+* Sales made before the account was connected no longer change the stock, and processed orders are never deducted twice.
+* The lost connection notice is only shown on the dashboard, plugins, product and WooCommerce screens.
 
 = 0.2.7 =
 * Bulk publishing analyzes products automatically when the page opens if there are saved filters.
